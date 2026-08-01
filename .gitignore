@@ -1,0 +1,9 @@
+# プラグイン zip は公開しない(フォルダ自体は .gitkeep で維持)
+wp-plugin-bulk-installer/plugins/*.zip
+wp-plugin-bulk-installer-dev/plugins/*.zip
+
+# 開発用ファイルは公開しない
+CLAUDE.md
+mockup*.html
+.dev-panel-snippet.js
+wp-plugin-bulk-installer-dev/

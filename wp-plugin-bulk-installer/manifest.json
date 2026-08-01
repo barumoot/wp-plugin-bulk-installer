@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "WPプラグイン一括インストーラー",
+  "version": "1.1.0",
+  "description": "フォルダ内の zip を選んで WordPress 管理画面へ一括インストール(置き換え・有効化まで自動)",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "WPプラグイン一括インストーラー",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "permissions": ["scripting", "activeTab", "storage"],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  }
+}

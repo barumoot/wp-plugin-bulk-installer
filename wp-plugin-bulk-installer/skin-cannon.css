@@ -1,0 +1,516 @@
+/* 砲撃キャノンスキン — ダークコックピット基調 + 階級テーマ + 演出 */
+body { font-family: "Segoe UI", "Hiragino Sans", sans-serif; margin: 0; background: #0c0e12; overflow: hidden; }
+
+/* ============ ポップアップ本体 ============ */
+/* 横に広げて2カラム化: 縦の使い方はシンプルスキンと同じ(一覧320px)。
+   大砲パーツは右カラムに置くので、縦スクロールは発生しない */
+.popup { width: 640px; box-sizing: border-box; padding: 14px 16px; font-size: 13px; position: relative; overflow: hidden;
+  max-height: 600px; display: flex; flex-direction: column;
+  background: #14171c; color: #cfd6e4; border: 1px solid #2b313c;
+  box-shadow: 0 8px 24px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.05); }
+.popup > * { flex: 0 0 auto; }
+/* 2カラム部分だけは、全体が600pxを超えそうなとき縮める(縮んだ分は一覧の内部スクロールで吸収) */
+.cols { display: flex; gap: 14px; align-items: stretch; min-height: 0; flex: 0 1 auto; }
+.mainCol { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.sideCol { width: 148px; flex: none; display: flex; flex-direction: column; gap: 12px; }
+.popup h1 { font-size: 15px; margin: 0; flex: 1; color: #ffb020; letter-spacing: 1px; }
+.headRow { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+.site { font-size: 12px; margin-bottom: 10px; color: #6ab0f3; word-break: break-all; }
+.notice { display: none; font-size: 12px; background: rgba(255,176,32,.1); border: 1px solid #ffb020;
+  color: #ffb020; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
+.notice.on { display: block; }
+.opts { margin-bottom: 12px; padding: 8px 10px; display: flex; gap: 16px; font-size: 12.5px;
+  background: #1b1f26; border: 1px solid #2b313c; border-radius: 8px; color: #9aa4b5; }
+.opts label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.opts input { accent-color: #ffb020; width: 15px; height: 15px; }
+.search { width: 100%; box-sizing: border-box; padding: 7px 12px; margin-bottom: 8px; font-size: 13px; font-family: inherit;
+  background: #1b1f26; border: 1px solid #2b313c; border-radius: 8px; color: #cfd6e4; }
+.search::placeholder { color: #5d6675; }
+.search:focus { outline: none; border-color: #ffb020; box-shadow: 0 0 0 2px rgba(255,176,32,.15); }
+.tagFilter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.tagFilter:empty { display: none; }
+.tagFilter .label { font-size: 12px; align-self: center; color: #77808f; }
+.chip { font-size: 12px; padding: 3px 12px; cursor: pointer; font-family: inherit;
+  background: #1b1f26; border: 1px solid #2b313c; color: #9aa4b5; border-radius: 14px; }
+.chip:hover { border-color: #ffb020; color: #ffb020; }
+.chip.on { background: rgba(255,176,32,.15); border-color: #ffb020; color: #ffb020; box-shadow: 0 0 8px rgba(255,176,32,.25); }
+.mini { padding: 5px 10px; font-size: 13px; cursor: pointer; font-family: inherit;
+  background: #1b1f26; color: #cfd6e4; border: 1px solid #2b313c; border-radius: 8px; }
+.mini:hover { border-color: #ffb020; color: #ffb020; }
+
+/* ============ 装填ラック方式のリスト ============ */
+/* 一覧: 基本はシンプルスキンと同じ320px。全体が600pxを超えるときだけ縮んで内部スクロール */
+.zipList { margin-bottom: 10px; flex: 0 1 auto; min-height: 96px; max-height: 320px; overflow-y: auto; border: 1px solid #2b313c; border-radius: 8px; background: #10131a; }
+.zipList:empty { display: none; }
+.zipItem { display: flex; align-items: center; gap: 8px; padding: 8px 10px; position: relative; border-bottom: 1px solid #1f242e; cursor: pointer; user-select: none; }
+.zipItem:last-child { border-bottom: 0; }
+.zipItem:hover { background: #1b212c; }
+.zipItem .shellIcon { font-size: 16px; width: 20px; text-align: center; filter: grayscale(1); opacity: .35; transition: filter .2s, opacity .2s, transform .2s; }
+.zipItem.loaded .shellIcon { filter: none; opacity: 1; }
+.zipItem.loaded { background: rgba(255,176,32,.05); }
+.zipItem.loaded:hover { background: rgba(255,176,32,.1); }
+.zipItem label { flex: 1; cursor: pointer; pointer-events: none; overflow: hidden; text-overflow: ellipsis; }
+.zipItem .file { display: block; font-size: 10px; margin-top: 1px; color: #5d6675; }
+.zipItem .pname { display: block; font-size: 11px; margin-top: 1px; color: #77808f; }
+.zipItem .size { font-size: 11px; color: #77808f; background: #1b1f26; border: 1px solid #2b313c; border-radius: 10px; padding: 1px 7px; white-space: nowrap; }
+.zipItem .status { font-size: 10.5px; min-width: 72px; max-width: 120px; text-align: right; line-height: 1.3; }
+.status.load { color: #ffb020; }
+.status.hit { color: #37d67a; font-weight: 700; }
+.status.dud { color: #ff6b5e; font-weight: 700; }
+.zipItem .boomMark { position: absolute; right: 84px; top: 50%; font-size: 14px; transform: translateY(-50%) scale(0); opacity: 0; pointer-events: none; }
+.zipItem .boomMark.go { animation: boomPop .6s ease forwards; }
+@keyframes boomPop { 0% { transform: translateY(-50%) scale(0); opacity: 0; } 30% { transform: translateY(-50%) scale(1.6); opacity: 1; } 100% { transform: translateY(-50%) scale(1); opacity: 0; } }
+.reload { display: none; font-size: 11px; padding: 2px 8px; cursor: pointer; font-family: inherit;
+  border: 1px solid #ff6b5e; color: #ff8577; background: rgba(255,107,94,.1); border-radius: 6px; }
+.reload.on { display: inline-block; }
+
+/* 弾倉ラック(右カラム) */
+.rack { flex: 1 1 auto; min-height: 0; overflow: hidden; background: linear-gradient(180deg, #232833, #171b22); border: 1px solid #2b313c; border-radius: 8px;
+  padding: 8px 10px; box-sizing: border-box; box-shadow: inset 0 2px 8px rgba(0,0,0,.45); position: relative; }
+.rack .rackLabel { color: #5d6675; font-size: 10px; letter-spacing: 3px; display: block; margin-bottom: 6px; }
+.rackSlots { display: flex; flex-wrap: wrap; gap: 4px; }
+.rackShell { font-size: 18px; line-height: 1; animation: rollIn .5s cubic-bezier(.3,1.4,.6,1); }
+@keyframes rollIn { 0% { transform: translateX(90px) rotate(360deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.rackShell.out { animation: rollOut .35s ease forwards; }
+@keyframes rollOut { 100% { transform: translateX(90px) rotate(360deg); opacity: 0; } }
+.rackShell.spent { animation: spendShell .4s ease forwards; }
+@keyframes spendShell { 100% { transform: translateY(-24px) rotate(-90deg); opacity: 0; } }
+.ammoText { font-size: 11px; color: #9aa4b5; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.ammoText.empty { color: #5d6675; }
+
+/* ============ 大砲ヘッダー ============ */
+.cannonBox { position: relative; width: 46px; height: 30px; flex: none; }
+.cannonSvg { width: 46px; height: 30px; }
+.cannonSvg.recoil { animation: cannonRecoil .45s ease; }
+@keyframes cannonRecoil { 0% { transform: translateX(0); } 25% { transform: translateX(-7px) rotate(-3deg); } 100% { transform: translateX(0); } }
+.muzzlePuff { position: absolute; left: 38px; top: -2px; font-size: 13px; opacity: 0; pointer-events: none; }
+.muzzlePuff.go { animation: puff 1s ease forwards; }
+@keyframes puff { 0% { opacity: 0; transform: translate(0,0) scale(.4); } 20% { opacity: .9; } 100% { opacity: 0; transform: translate(14px,-14px) scale(1.7); } }
+
+/* ============ ミサイルスイッチ ============ */
+.switchBox { position: relative; width: 108px; height: 138px; flex: none; margin: 0 auto; }
+.switchBox.disabled { opacity: .5; pointer-events: none; }
+.switchBase { position: absolute; inset: 0; background: linear-gradient(180deg, #3a3f47, #23272e); border-radius: 10px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 5px 10px rgba(0,0,0,.35); display: grid; place-items: end center; padding-bottom: 8px; }
+.switchBase span { color: #aab2bd; font-size: 10px; letter-spacing: 3px; }
+.switchBtn { position: absolute; left: 50%; top: 54px; transform: translateX(-50%); width: 52px; height: 52px; border-radius: 50%; border: 0;
+  background: radial-gradient(circle at 35% 30%, #ff8577, #d23324 65%, #931c11); box-shadow: 0 4px 0 #6f150c, inset 0 3px 6px rgba(255,255,255,.4); pointer-events: none; }
+.switchBtn.pressed { transform: translateX(-50%) translateY(4px); box-shadow: 0 0 0 #6f150c, inset 0 3px 8px rgba(0,0,0,.35); }
+.switchCover { position: absolute; left: 7px; right: 7px; top: 40px; height: 78px; border-radius: 8px 8px 5px 5px;
+  background: linear-gradient(180deg, rgba(255,200,60,.94), rgba(230,160,20,.94)); border: 1px solid #a87b10;
+  transform-origin: top center; transition: transform .35s cubic-bezier(.5,-.3,.4,1.4); cursor: pointer;
+  display: grid; place-items: center; font-size: 15px; font-weight: 800; color: #5c3d05; letter-spacing: 3px;
+  background-image: repeating-linear-gradient(45deg, rgba(0,0,0,.12) 0 10px, transparent 10px 20px); }
+.switchCover:hover { filter: brightness(1.08); }
+.switchBox.open .switchCover { transform: rotateX(125deg); cursor: default; }
+
+/* ============ 導火線 ============ */
+.fuseWrap { height: 8px; border-radius: 4px; background: #3a3325; position: relative; margin-bottom: 10px; overflow: visible; display: none; }
+.fuseWrap.on { display: block; }
+.fuseBurn { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: repeating-linear-gradient(90deg, #6b5535 0 6px, #7d6540 6px 12px); width: 0%; transition: width .4s linear; }
+.spark { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; pointer-events: none; }
+.spark::before { content: "✦"; position: absolute; inset: 0; color: #ffd75e; font-size: 15px; text-shadow: 0 0 6px #ff9d2f, 0 0 12px #ff5722; animation: sparkle .18s infinite alternate; }
+@keyframes sparkle { from { transform: scale(.8) rotate(0deg); opacity: .8; } to { transform: scale(1.3) rotate(45deg); opacity: 1; } }
+
+/* ============ 発射演出 ============ */
+.shell { position: absolute; left: 40%; font-size: 14px; opacity: 0; pointer-events: none; z-index: 15; }
+.shell.go { animation: shellFly .55s cubic-bezier(.3,-.2,.7,.4) forwards; }
+@keyframes shellFly { 0% { opacity: 1; transform: translate(0,0) rotate(0deg) scale(1); } 100% { opacity: 0; transform: translate(150px,-120px) rotate(220deg) scale(.5); } }
+.popup.shake { animation: shake .5s ease; }
+@keyframes shake { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-5px,2px) rotate(-.6deg); } 40% { transform: translate(5px,-2px) rotate(.6deg); } 60% { transform: translate(-4px,-2px); } 80% { transform: translate(3px,2px); } }
+.bigBoom { position: absolute; font-size: 34px; transform: scale(0); opacity: 0; pointer-events: none; z-index: 5; }
+.bigBoom.go { animation: bigBoomPop .9s ease forwards; }
+@keyframes bigBoomPop { 0% { transform: scale(0) rotate(-20deg); opacity: 0; } 25% { transform: scale(1.5) rotate(8deg); opacity: 1; } 60% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+.smoke { position: absolute; font-size: 26px; opacity: 0; pointer-events: none; z-index: 4; }
+.smoke.go { animation: smokeRise 2.2s ease-out forwards; }
+@keyframes smokeRise { 0% { opacity: 0; transform: translateY(0) scale(.6); } 20% { opacity: .55; } 100% { opacity: 0; transform: translateY(-60px) scale(1.8); } }
+
+/* ============ コンボ ============ */
+.comboPop { position: absolute; right: 100px; font-weight: 900; font-style: italic; letter-spacing: 1px; opacity: 0; pointer-events: none; z-index: 16;
+  background: linear-gradient(180deg, #ffd75e, #ff9d2f); -webkit-background-clip: text; background-clip: text; color: transparent;
+  text-shadow: 0 0 14px rgba(255,157,47,.35); }
+.comboPop.go { animation: comboFly 1s ease forwards; }
+@keyframes comboFly { 0% { transform: translateY(8px) scale(.5); opacity: 0; } 25% { transform: scale(1.3); opacity: 1; } 70% { transform: translateY(-14px) scale(1); opacity: 1; } 100% { transform: translateY(-26px); opacity: 0; } }
+
+/* ============ 爆発文字フィナーレ(自動で消える) ============ */
+.kaboomOverlay { position: absolute; inset: 0; display: none; place-items: center; z-index: 30; pointer-events: none; overflow: hidden; }
+.kaboomOverlay.on { display: grid; }
+.kaboomText { position: relative; z-index: 45; font-weight: 900; font-style: italic; font-size: 46px; letter-spacing: 2px; white-space: nowrap;
+  color: rgba(60,20,0,.85); -webkit-text-stroke: 6px rgba(60,20,0,.85);
+  filter: drop-shadow(0 3px 0 rgba(60,20,0,.6)) drop-shadow(0 0 18px rgba(255,157,47,.8));
+  transform: scale(0); }
+.kaboomText::after { content: attr(data-text); position: absolute; inset: 0;
+  -webkit-text-stroke: 0;
+  background: linear-gradient(180deg, #fff3c4 0%, #ffd75e 35%, #ff9d2f 65%, #e8420f 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.kaboomOverlay.on .kaboomText { animation: kaboomIn 1.8s cubic-bezier(.2,1.6,.4,1) forwards; }
+@keyframes kaboomIn {
+  0%   { transform: scale(.1) rotate(-14deg); opacity: 0; }
+  18%  { transform: scale(1.45) rotate(3deg); opacity: 1; }
+  30%  { transform: scale(1.05) rotate(-1.5deg); }
+  42%  { transform: scale(1.18) rotate(0deg); }
+  80%  { transform: scale(1.14); opacity: 1; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+.kaboomSub { position: relative; z-index: 45; margin-top: 6px; font-size: 13px; font-weight: 700; color: #fff3c4;
+  text-shadow: 0 1px 3px rgba(0,0,0,.8); opacity: 0; }
+.kaboomOverlay.on .kaboomSub { animation: kaboomSubIn 1.8s ease forwards .15s; }
+@keyframes kaboomSubIn { 0% { opacity: 0; transform: translateY(10px); } 20% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; } }
+.kaboomOverlay.long .kaboomText { animation-duration: 4.2s; }
+.kaboomOverlay.long .kaboomSub { animation-duration: 4.2s; }
+.kaboomOverlay.long .kaboomBurst { animation-duration: 4.2s; }
+.kaboomBurst { position: absolute; left: 50%; top: 50%; width: 600px; height: 600px; margin: -300px; z-index: 1;
+  background: repeating-conic-gradient(rgba(255,215,94,.9) 0 4deg, transparent 4deg 14deg);
+  border-radius: 50%;
+  -webkit-mask-image: radial-gradient(circle, transparent 0 12%, #000 26%, transparent 62%);
+  mask-image: radial-gradient(circle, transparent 0 12%, #000 26%, transparent 62%);
+  transform: scale(0); opacity: 0; }
+.kaboomOverlay.on .kaboomBurst { animation: burstIn 1.8s ease-out forwards; }
+@keyframes burstIn { 0% { transform: scale(.1) rotate(0deg); opacity: 0; } 15% { opacity: .8; } 60% { opacity: .5; } 100% { transform: scale(1.25) rotate(24deg); opacity: 0; } }
+.kaboomRing { position: absolute; left: 50%; top: 50%; width: 80px; height: 80px; margin: -40px; z-index: 2;
+  border: 4px solid rgba(255,243,196,.95); border-radius: 50%; transform: scale(0); opacity: 0; }
+.kaboomOverlay.on .kaboomRing { animation: ringOut 1.1s cubic-bezier(.1,.6,.3,1) forwards; }
+@keyframes ringOut { 0% { transform: scale(.2); opacity: 1; border-width: 10px; } 100% { transform: scale(6); opacity: 0; border-width: 1px; } }
+/* 結果別カラー */
+.kaboomOverlay.warn .kaboomText { color: rgba(70,10,5,.9); -webkit-text-stroke-color: rgba(70,10,5,.9); }
+.kaboomOverlay.warn .kaboomText::after { background: linear-gradient(180deg, #fff 0%, #ffb37e 40%, #ff6b5e 70%, #c0392b 100%);
+  -webkit-background-clip: text; background-clip: text; }
+.kaboomOverlay.warn .kaboomBurst { background: repeating-conic-gradient(rgba(255,107,94,.85) 0 4deg, transparent 4deg 14deg); }
+.kaboomOverlay.fail .kaboomText { color: rgba(10,12,16,.9); -webkit-text-stroke-color: rgba(10,12,16,.9); filter: drop-shadow(0 3px 0 rgba(0,0,0,.6)); }
+.kaboomOverlay.fail .kaboomText::after { background: linear-gradient(180deg, #cfd6e4 0%, #9aa4b5 50%, #5d6675 100%);
+  -webkit-background-clip: text; background-clip: text; }
+.kaboomOverlay.fail .kaboomBurst { background: repeating-conic-gradient(rgba(154,164,181,.6) 0 4deg, transparent 4deg 14deg); }
+/* ---- レア演出 ---- */
+.kaboomOverlay.gold .kaboomText { color: rgba(90,60,0,.9); -webkit-text-stroke-color: rgba(90,60,0,.9);
+  filter: drop-shadow(0 3px 0 rgba(90,60,0,.6)) drop-shadow(0 0 26px rgba(255,215,94,.95)); }
+.kaboomOverlay.gold .kaboomText::after { background: linear-gradient(180deg, #fffbe8 0%, #ffe98a 28%, #ffc83c 52%, #b8860b 74%, #ffd75e 100%);
+  -webkit-background-clip: text; background-clip: text; }
+.kaboomOverlay.gold .kaboomBurst { background: repeating-conic-gradient(rgba(255,215,94,.95) 0 4deg, rgba(255,255,255,.6) 4deg 6deg, transparent 6deg 14deg); }
+.flashGold { position: absolute; inset: 0; background: radial-gradient(circle, #fff3c4, #ffd75e 70%); opacity: 0; pointer-events: none; z-index: 43; }
+.flashGold.go { animation: flashOut .7s ease forwards; }
+.kaboomOverlay.rainbow .kaboomText { color: rgba(30,10,40,.9); -webkit-text-stroke-color: rgba(30,10,40,.9);
+  filter: drop-shadow(0 3px 0 rgba(30,10,40,.6)) drop-shadow(0 0 22px rgba(176,106,243,.8)); }
+.kaboomOverlay.rainbow .kaboomText::after { background: linear-gradient(90deg, #ff5722, #ffd75e, #37d67a, #6ab0f3, #b06af3);
+  -webkit-background-clip: text; background-clip: text; }
+.kaboomOverlay.rainbow .kaboomBurst { opacity: .85;
+  background: repeating-conic-gradient(#ff5722 0 3deg, #ffd75e 3deg 6deg, #37d67a 6deg 9deg, #6ab0f3 9deg 12deg, transparent 12deg 18deg); }
+/* ドラゴン(1/1000) */
+.dragonEl { position: absolute; top: 24%; left: -110px; font-size: 84px; z-index: 44; pointer-events: none;
+  filter: drop-shadow(0 0 18px rgba(255,87,34,.95)) drop-shadow(0 0 40px rgba(255,157,47,.5)); }
+.dragonEl.go { animation: dragonFly 3.6s cubic-bezier(.4,.1,.6,.9) forwards; }
+@keyframes dragonFly {
+  0%  { transform: translate(0, -30px) rotate(14deg) scale(.8); }
+  18% { transform: translate(140px, 34px) rotate(-10deg) scale(1.05); }
+  36% { transform: translate(260px, -44px) rotate(12deg) scale(1.15); }
+  55% { transform: translate(380px, 40px) rotate(-12deg) scale(1.05); }
+  74% { transform: translate(500px, -36px) rotate(10deg) scale(1.1); }
+  100% { transform: translate(680px, -10px) rotate(6deg) scale(.9); } }
+.dragonEl .dbody { display: block; animation: dragonFlap .3s ease-in-out infinite alternate; }
+@keyframes dragonFlap { from { transform: scale(1, .94) rotate(-5deg); } to { transform: scale(1.06, 1.1) rotate(7deg); } }
+.flameDrop { position: absolute; font-size: 20px; z-index: 43; pointer-events: none; opacity: 0; }
+.flameDrop.go { animation: flamePop 1.1s ease-out forwards; }
+@keyframes flamePop {
+  0% { opacity: 0; transform: scale(.3) translate(0, 0) rotate(0); }
+  20% { opacity: 1; transform: scale(1.1) translate(6px, 14px) rotate(15deg); }
+  100% { opacity: 0; transform: scale(2) translate(18px, 64px) rotate(40deg); } }
+.ember { position: absolute; width: 5px; height: 5px; border-radius: 50%; z-index: 43; pointer-events: none; opacity: 0;
+  background: #ffb020; box-shadow: 0 0 8px #ff5722; }
+.ember.go { animation: emberRise 1.6s ease-out forwards; }
+@keyframes emberRise {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(24px, -80px) scale(.4); } }
+.heatPulse { position: absolute; inset: 0; z-index: 42; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 65%, rgba(255,87,34,.35), rgba(255,157,47,.12) 55%, transparent 80%); }
+.heatPulse.go { animation: heatFlicker 4.6s ease forwards; }
+@keyframes heatFlicker {
+  0% { opacity: 0; } 12% { opacity: .95; } 24% { opacity: .45; } 38% { opacity: 1; }
+  52% { opacity: .55; } 66% { opacity: .95; } 82% { opacity: .5; } 100% { opacity: 0; } }
+/* カルガモ親子(1/1000) */
+.duckSky { position: absolute; inset: 0; z-index: 41; pointer-events: none;
+  background: linear-gradient(180deg, rgba(150,210,255,.18), rgba(255,240,200,.14)); opacity: 0; }
+.duckSky.go { animation: fwSkyFade 5.4s ease forwards; }
+.duckEl { position: absolute; top: 50%; left: -50px; z-index: 44; pointer-events: none; }
+.duckEl.go { animation: duckWalk 4.6s linear forwards; }
+@keyframes duckWalk { 0% { transform: translateX(0); } 100% { transform: translateX(600px); } }
+.duckEl .body { display: block; animation: waddle .32s ease-in-out infinite alternate; }
+@keyframes waddle { from { transform: scaleX(-1) translateY(0) rotate(-7deg); } to { transform: scaleX(-1) translateY(-4px) rotate(7deg); } }
+.quack { position: absolute; font-size: 11px; font-weight: 700; color: #7a5c0f; z-index: 44; pointer-events: none; opacity: 0;
+  background: #fffbe8; border: 1px solid #e6c56b; border-radius: 8px; padding: 1px 6px; }
+.quack.go { animation: quackPop 1.2s ease forwards; }
+@keyframes quackPop { 0% { opacity: 0; transform: translateY(6px) scale(.6); } 25% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
+/* ヌーの川渡り(1/100) */
+.riverBand { position: absolute; left: 0; right: 0; top: 44%; height: 28%; z-index: 41; pointer-events: none; opacity: 0;
+  background: linear-gradient(180deg, rgba(90,160,225,.4), rgba(40,100,180,.5));
+  box-shadow: inset 0 3px 8px rgba(255,255,255,.25), inset 0 -3px 8px rgba(0,40,90,.35); }
+.riverBand.go { animation: fwSkyFade 5.2s ease forwards; }
+.gnuEl { position: absolute; left: -70px; z-index: 44; pointer-events: none; }
+.gnuEl.go { animation: gnuRun var(--speed, 1.6s) linear forwards; }
+@keyframes gnuRun { 0% { transform: translateX(0); } 100% { transform: translateX(640px); } }
+.gnuEl .body { display: block; animation: gallop .2s ease-in-out infinite alternate; }
+@keyframes gallop { from { transform: scaleX(-1) translateY(0) rotate(-5deg); } to { transform: scaleX(-1) translateY(-6px) rotate(5deg); } }
+.splash { position: absolute; font-size: 15px; z-index: 43; pointer-events: none; opacity: 0; }
+.splash.go { animation: splashPop .7s ease-out forwards; }
+@keyframes splashPop {
+  0% { opacity: 0; transform: scale(.4) translateY(0); }
+  30% { opacity: 1; transform: scale(1) translateY(-8px); }
+  100% { opacity: 0; transform: scale(1.5) translateY(-20px); } }
+/* 参勤交代(1/100) */
+.edoSky { position: absolute; inset: 0; z-index: 41; pointer-events: none; opacity: 0;
+  background: linear-gradient(180deg, rgba(215,185,125,.22), rgba(190,150,90,.16)); }
+.edoSky.go { animation: fwSkyFade 6s ease forwards; }
+.daimyoEl { position: absolute; top: 50%; left: -60px; z-index: 44; pointer-events: none; }
+.daimyoEl.go { animation: daimyoWalk 5.6s linear forwards; }
+@keyframes daimyoWalk { 0% { transform: translateX(0); } 100% { transform: translateX(600px); } }
+.daimyoEl .body { display: block; animation: dignified .5s ease-in-out infinite alternate; }
+@keyframes dignified { from { transform: scaleX(-1) translateY(0); } to { transform: scaleX(-1) translateY(-3px); } }
+/* メテオストライク(1/1000) */
+.meteorSky { position: absolute; inset: 0; z-index: 41; pointer-events: none;
+  background: linear-gradient(180deg, rgba(20,6,2,.8), rgba(40,12,4,.55)); opacity: 0; }
+.meteorSky.go { animation: fwSkyFade 5s ease forwards; }
+.meteor { position: absolute; z-index: 44; pointer-events: none; opacity: 0; }
+.meteor .rock { display: block; font-size: 22px; line-height: 1; transform: rotate(20deg);
+  filter: drop-shadow(0 0 8px #ff5722) drop-shadow(0 0 16px rgba(255,157,47,.7)); }
+.meteor .trail { position: absolute; right: 14px; bottom: 14px; width: 130px; height: 7px; border-radius: 4px;
+  transform-origin: right center; transform: rotate(45deg); filter: blur(1px);
+  background: linear-gradient(90deg, transparent, rgba(255,87,34,.55) 45%, rgba(255,157,47,.85) 75%, rgba(255,215,94,.95)); }
+.meteor.go { animation: meteorDrop .55s cubic-bezier(.3,.4,.7,1) forwards; }
+@keyframes meteorDrop {
+  0% { opacity: 1; transform: translate(-190px, -190px); }
+  100% { opacity: 1; transform: translate(0, 0); } }
+.impactGlow { position: absolute; width: 60px; height: 60px; margin: -30px; border-radius: 50%; z-index: 43; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,215,94,.9), rgba(255,87,34,.5) 45%, transparent 70%); opacity: 0; transform: scale(0); }
+.impactGlow.go { animation: impactPop .7s ease-out forwards; }
+@keyframes impactPop { 0% { transform: scale(.2); opacity: 1; } 100% { transform: scale(2.6); opacity: 0; } }
+/* ネコ砲(1/100) */
+.catJack { position: absolute; inset: 0; z-index: 44; pointer-events: none;
+  background: radial-gradient(circle at 50% 40%, rgba(255,150,180,.4), rgba(255,100,140,.15) 70%); opacity: 0; }
+.catJack.go { animation: catJackFade 4.6s ease forwards; }
+@keyframes catJackFade { 0% { opacity: 0; } 12% { opacity: 1; } 82% { opacity: 1; } 100% { opacity: 0; } }
+.catFace { position: absolute; left: 50%; top: 40%; font-size: 120px; transform: translate(-50%,-50%) scale(0);
+  filter: drop-shadow(0 6px 18px rgba(200,60,110,.6)); }
+.catJack.go .catFace { animation: catFacePop 4.6s cubic-bezier(.2,1.5,.4,1) forwards; }
+@keyframes catFacePop {
+  0% { transform: translate(-50%,-50%) scale(0) rotate(-25deg); }
+  18% { transform: translate(-50%,-50%) scale(1.25) rotate(8deg); }
+  30% { transform: translate(-50%,-50%) scale(.95) rotate(-3deg); }
+  40% { transform: translate(-50%,-50%) scale(1.05) rotate(0); }
+  80% { transform: translate(-50%,-50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%,-50%) scale(1.6); opacity: 0; } }
+.pawFall { position: absolute; top: -24px; font-size: 18px; z-index: 44; pointer-events: none; opacity: .9; }
+.pawFall.go { animation: pawFallAnim 1.8s linear forwards; }
+@keyframes pawFallAnim { 0% { transform: translateY(0) rotate(0); } 100% { transform: translateY(400px) rotate(120deg); opacity: .15; } }
+/* UFO(1/100) */
+.ufoDark { position: absolute; inset: 0; z-index: 41; pointer-events: none; background: rgba(4,8,22,.65); opacity: 0; }
+.ufoDark.go { animation: ufoDarkFade 5.4s ease forwards; }
+@keyframes ufoDarkFade { 0% { opacity: 0; } 12% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+.ufoScene { position: absolute; left: 50%; top: 6%; z-index: 44; pointer-events: none; width: 150px; margin-left: -75px;
+  text-align: center; transform: translateY(-140px); }
+.ufoScene .ship { display: block; font-size: 46px; line-height: 1; filter: drop-shadow(0 0 16px rgba(106,176,243,1)); }
+.ufoScene .beam { width: 130px; height: 200px; margin: -4px auto 0;
+  background: linear-gradient(180deg, rgba(140,200,255,.75), rgba(106,176,243,0));
+  clip-path: polygon(43% 0, 57% 0, 100% 100%, 0 100%); opacity: 0; transform: scaleY(0); transform-origin: top center; }
+.ufoScene.go { animation: ufoDescend 5.4s ease-in-out forwards; }
+@keyframes ufoDescend {
+  0% { transform: translateY(-140px); }
+  22% { transform: translateY(0); }
+  75% { transform: translateY(0); }
+  88% { transform: translateY(-30px); }
+  100% { transform: translateY(-200px); opacity: 0; } }
+.ufoScene.go .beam { animation: beamPulse 5.4s ease forwards; }
+@keyframes beamPulse { 0%,24% { opacity: 0; transform: scaleY(0); } 34% { opacity: 1; transform: scaleY(1); }
+  70% { opacity: 1; transform: scaleY(1); } 80% { opacity: 0; transform: scaleY(.2); } 100% { opacity: 0; } }
+/* 花火大会(1/100) */
+.fwSky { position: absolute; inset: 0; z-index: 41; pointer-events: none;
+  background: linear-gradient(180deg, rgba(3,6,20,.75), rgba(8,10,28,.55)); opacity: 0; }
+.fwSky.go { animation: fwSkyFade 6.4s ease forwards; }
+@keyframes fwSkyFade { 0% { opacity: 0; } 8% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
+.fwRocket { position: absolute; bottom: 6px; width: 4px; height: 12px; border-radius: 2px; z-index: 44; pointer-events: none;
+  background: linear-gradient(180deg, #fff3c4, #ffd75e); box-shadow: 0 0 6px #ffd75e; opacity: 0; }
+.fwRocket.go { animation: rocketUp .65s cubic-bezier(.2,.6,.4,1) forwards; }
+@keyframes rocketUp { 0% { transform: translateY(0); opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(var(--rise)); opacity: 0; } }
+.fwBoomWrap { position: absolute; z-index: 44; pointer-events: none; }
+.fwP { position: absolute; left: 0; top: 0; width: 5px; height: 5px; border-radius: 50%; opacity: 0;
+  box-shadow: 0 0 6px currentColor; background: currentColor; }
+.fwP.go { animation: fwPfly 1.15s cubic-bezier(.15,.7,.4,1) forwards; }
+@keyframes fwPfly { 0% { transform: rotate(var(--a)) translateY(0); opacity: 1; }
+  70% { opacity: .9; } 100% { transform: rotate(var(--a)) translateY(var(--d)); opacity: 0; } }
+.fwFlash { position: absolute; width: 20px; height: 20px; margin: -10px; border-radius: 50%; z-index: 44; pointer-events: none;
+  background: radial-gradient(circle, #fff, transparent 70%); opacity: 0; transform: scale(0); }
+.fwFlash.go { animation: fwFlashPop .5s ease-out forwards; }
+@keyframes fwFlashPop { 0% { transform: scale(.2); opacity: 1; } 100% { transform: scale(3.2); opacity: 0; } }
+/* 失敗の常設表示(消えない) */
+.failBar { display: none; margin-top: 10px; padding: 7px 10px; border-radius: 6px; font-size: 11.5px;
+  background: rgba(255,107,94,.12); border: 1px solid #ff6b5e; color: #ff8577; }
+.failBar.on { display: block; }
+
+/* ============ ログ ============ */
+.log { font-size: 11px; white-space: pre-wrap; max-height: 56px; overflow-y: auto; color: #9aa4b5; flex-shrink: 1; }
+.log:not(:empty) { border-top: 1px solid #2b313c; padding-top: 8px; margin-top: 8px; }
+
+/* ============ 称号フッター ============ */
+.rankFoot { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 7px 10px;
+  background: #1b1f26; border: 1px solid #2b313c; border-radius: 8px; font-size: 11.5px; color: #9aa4b5; }
+.rankFoot .icon { font-size: 16px; }
+.rankFoot .name { color: #ffb020; font-weight: 700; }
+.rankFoot .bar { flex: 1; display: block; height: 7px; border-radius: 4px; background: #10131a; overflow: hidden; border: 1px solid #2b313c; }
+.rankFoot .fill { display: block; height: 100%; background: linear-gradient(90deg, #dba617, #ff9d2f); border-radius: 4px; transition: width .45s ease; box-shadow: 0 0 6px rgba(255,157,47,.5); }
+.rankFoot .next { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rankFoot.up { animation: rankGlow 1.6s ease; }
+@keyframes rankGlow { 0%,100% { box-shadow: none; } 30% { box-shadow: 0 0 14px rgba(255,176,32,.55); border-color: #ffb020; } }
+
+/* ============ 昇進セレモニー ============ */
+.promoOverlay { position: absolute; inset: 0; display: none; place-items: center; background: rgba(10,12,16,.75); z-index: 40; }
+.promoOverlay.on { display: grid; }
+.promoCard { position: relative; width: 280px; text-align: center; padding: 24px 20px 18px; border-radius: 12px; overflow: hidden;
+  background: linear-gradient(180deg, #232833, #14171c); border: 1px solid #ffb020;
+  box-shadow: 0 0 30px rgba(255,176,32,.35), inset 0 1px 0 rgba(255,255,255,.08);
+  transform: scale(.6); opacity: 0; transition: transform .4s cubic-bezier(.3,1.5,.5,1), opacity .3s; }
+.promoOverlay.on .promoCard { transform: scale(1); opacity: 1; }
+.promoRays { position: absolute; left: 50%; top: 50%; width: 560px; height: 560px; margin: -280px; pointer-events: none; opacity: .18;
+  background: repeating-conic-gradient(#ffd75e 0 10deg, transparent 10deg 24deg); animation: raysSpin 14s linear infinite;
+  border-radius: 50%;
+  -webkit-mask-image: radial-gradient(circle, #000 0%, #000 30%, transparent 68%);
+  mask-image: radial-gradient(circle, #000 0%, #000 30%, transparent 68%); }
+@keyframes raysSpin { to { transform: rotate(360deg); } }
+.promoIcon { position: relative; font-size: 52px; animation: promoIconPop .6s cubic-bezier(.3,1.6,.5,1) .15s both; }
+@keyframes promoIconPop { 0% { transform: scale(0) rotate(-30deg); } 100% { transform: scale(1) rotate(0); } }
+.promoTitle { position: relative; font-size: 15px; letter-spacing: 10px; color: #ffd75e; margin: 6px 0 10px; font-weight: 800; text-indent: 10px; }
+.promoRanks { position: relative; font-size: 13px; color: #9aa4b5; margin-bottom: 4px; }
+.promoRanks .to { color: #ffb020; font-weight: 800; font-size: 16px; }
+.promoSub { position: relative; font-size: 11px; color: #77808f; margin-bottom: 14px; }
+.promoClose { position: relative; font-family: inherit; font-size: 13px; font-weight: 700; letter-spacing: 2px; padding: 7px 22px; cursor: pointer;
+  color: #2b1d00; background: linear-gradient(180deg, #ffd75e, #ffb020); border: 0; border-radius: 8px; box-shadow: 0 2px 8px rgba(255,176,32,.4); }
+.promoClose:hover { filter: brightness(1.08); }
+.promoConfetti { position: absolute; width: 7px; height: 11px; top: -12px; opacity: .9; pointer-events: none; z-index: 41; }
+@keyframes promoConfFall { 0% { transform: translateY(0) rotate(0); } 100% { transform: translateY(340px) rotate(540deg); opacity: .15; } }
+
+/* ---- ティア別の見た目(上がるほど派手に) ---- */
+.promoCard.t0 { border-color: #4a5058; box-shadow: 0 4px 14px rgba(0,0,0,.5); }
+.promoCard.t0 .promoRays { display: none; }
+.promoCard.t0 .promoTitle { color: #aab2bd; }
+.promoCard.t0 .promoRanks .to { color: #cfd6e4; }
+.promoCard.t0 .promoClose { background: linear-gradient(180deg, #78828f, #565d66); color: #fff; box-shadow: none; }
+.promoCard.t1 { border-color: #b0713a; box-shadow: 0 0 18px rgba(176,113,58,.4); }
+.promoCard.t1 .promoRays { opacity: .1; background: repeating-conic-gradient(#d59a63 0 10deg, transparent 10deg 24deg); }
+.promoCard.t1 .promoTitle { color: #e0a874; }
+.promoCard.t1 .promoRanks .to { color: #e0a874; }
+.promoCard.t1 .promoClose { background: linear-gradient(180deg, #d59a63, #b0713a); color: #2b1500; }
+.promoCard.t2 { border-color: #c8d2e0; box-shadow: 0 0 22px rgba(200,210,224,.45); }
+.promoCard.t2 .promoRays { opacity: .13; background: repeating-conic-gradient(#e8eef7 0 10deg, transparent 10deg 24deg); }
+.promoCard.t2 .promoTitle { color: #e8eef7; }
+.promoCard.t2 .promoRanks .to { color: #e8eef7; }
+.promoCard.t2 .promoClose { background: linear-gradient(180deg, #e8eef7, #b8c4d6); color: #1d2330; }
+.promoCard.t3 { border-color: #ffb020; box-shadow: 0 0 30px rgba(255,176,32,.45); }
+.promoCard.t4 { border: 2px solid #ffb020; outline: 1px solid rgba(255,215,94,.5); outline-offset: 3px;
+  box-shadow: 0 0 40px rgba(255,176,32,.6); }
+.promoCard.t4 .promoRays { opacity: .26; animation-duration: 9s; }
+.promoCard.t5 { border: 2px solid #ff5722; outline: 2px solid #ffd75e; outline-offset: 3px;
+  background: linear-gradient(180deg, #2c1a12, #14171c); animation: t5pulse 1.4s ease-in-out infinite; }
+.promoCard.t5 .promoRays { opacity: .3; animation-duration: 7s;
+  background: repeating-conic-gradient(#ff9d2f 0 10deg, transparent 10deg 24deg); }
+.promoCard.t5 .promoTitle { color: #ffd75e; text-shadow: 0 0 12px rgba(255,87,34,.8); }
+@keyframes t5pulse { 0%,100% { box-shadow: 0 0 30px rgba(255,87,34,.5); } 50% { box-shadow: 0 0 60px rgba(255,87,34,.9); } }
+.promoCard.t6 { border: 2px solid #ffd75e; outline: 2px solid #e8eef7; outline-offset: 4px;
+  background: linear-gradient(180deg, #2a2617, #14171c); animation: t6float 2.4s ease-in-out infinite; }
+.promoCard.t6 .promoRays { opacity: .38; animation-duration: 5s; width: 640px; height: 640px; margin: -320px;
+  background: repeating-conic-gradient(#ffd75e 0 8deg, #e8eef7 8deg 12deg, transparent 12deg 22deg); }
+.promoCard.t6 .promoTitle { font-size: 18px; color: #fff3c4; text-shadow: 0 0 16px #ffd75e; }
+.promoCard.t6 .promoIcon { font-size: 62px; }
+@keyframes t6float { 0%,100% { transform: translateY(0); box-shadow: 0 0 50px rgba(255,215,94,.7); } 50% { transform: translateY(-6px); box-shadow: 0 14px 70px rgba(255,215,94,1); } }
+.promoCard.t7 { border: 3px solid transparent; border-radius: 14px;
+  background: linear-gradient(#14171c, #1a1420) padding-box,
+    conic-gradient(#ff5722, #ffd75e, #37d67a, #6ab0f3, #b06af3, #ff5722) border-box;
+  animation: t7spin-border 3s linear infinite, t6float 2s ease-in-out infinite; }
+@keyframes t7spin-border { to { filter: hue-rotate(360deg); } }
+.promoCard.t7 .promoRays { opacity: .45; animation-duration: 3.5s; width: 700px; height: 700px; margin: -350px;
+  background: repeating-conic-gradient(#ff5722 0 6deg, #ffd75e 6deg 12deg, #6ab0f3 12deg 18deg, transparent 18deg 26deg); }
+.promoCard.t7 .promoTitle { font-size: 22px; letter-spacing: 14px; text-indent: 14px;
+  background: linear-gradient(90deg, #ff5722, #ffd75e, #37d67a, #6ab0f3, #b06af3); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 10px rgba(255,215,94,.9)); }
+.promoCard.t7 .promoIcon { font-size: 74px; animation: t7icon 1.2s ease-in-out infinite alternate; }
+@keyframes t7icon { from { transform: scale(1) rotate(-4deg); filter: drop-shadow(0 0 8px #ffd75e); } to { transform: scale(1.15) rotate(4deg); filter: drop-shadow(0 0 26px #ff9d2f); } }
+.promoCard.t7 .promoRanks .to { font-size: 20px;
+  background: linear-gradient(90deg, #ffd75e, #fff3c4, #ffd75e); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* 花火・雷・フラッシュ(JSから追加) */
+.fw { position: absolute; font-size: 26px; opacity: 0; pointer-events: none; z-index: 42; }
+.fw.go { animation: fwPop 1.1s ease forwards; }
+@keyframes fwPop { 0% { transform: scale(.2); opacity: 0; } 25% { transform: scale(1.5); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+.bolt { position: absolute; font-size: 34px; opacity: 0; pointer-events: none; z-index: 42; }
+.bolt.go { animation: boltFlash .5s ease forwards; }
+@keyframes boltFlash { 0% { opacity: 0; transform: scale(.4); } 20% { opacity: 1; transform: scale(1.3); } 100% { opacity: 0; transform: scale(1); } }
+.flashWhite { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 43; }
+.flashWhite.go { animation: flashOut .5s ease forwards; }
+@keyframes flashOut { 0% { opacity: .85; } 100% { opacity: 0; } }
+.promoOverlay.quake .promoCard { animation-name: promoQuake !important; animation-duration: .45s !important; animation-iteration-count: 1 !important; }
+@keyframes promoQuake { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-6px,3px) rotate(-.8deg); } 40% { transform: translate(6px,-3px) rotate(.8deg); } 60% { transform: translate(-5px,-2px); } 80% { transform: translate(4px,2px); } }
+
+/* ============ 階級ティアテーマ(昇進で全体の色が変わる) ============ */
+.popup.themed { background: var(--bg, #14171c); border-color: var(--frame, #2b313c);
+  box-shadow: 0 0 0 3px var(--halo, transparent), 0 8px 24px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.05); }
+.popup.themed::before { content: ''; position: absolute; inset: -24px; pointer-events: none;
+  background-image: var(--wall); background-size: 96px 96px; opacity: .08; transform: rotate(-8deg); z-index: 0; }
+.popup.themed h1 { color: var(--accent, #ffb020); }
+.popup.themed .opts, .popup.themed .search, .popup.themed .mini, .popup.themed .rankFoot { background: var(--panel, #1b1f26); border-color: var(--line, #2b313c); }
+.popup.themed .chip { background: var(--panel, #1b1f26); border-color: var(--line, #2b313c); }
+.popup.themed .chip:hover { border-color: var(--accent); color: var(--accent); }
+.popup.themed .chip.on { background: color-mix(in srgb, var(--accent) 15%, transparent); border-color: var(--accent); color: var(--accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 25%, transparent); }
+.popup.themed .search:focus { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 15%, transparent); }
+.popup.themed .mini:hover { border-color: var(--accent); color: var(--accent); }
+.popup.themed .zipList { background: var(--panel, #10131a); border-color: var(--line, #2b313c); }
+.popup.themed .zipItem { border-color: var(--line, #1f242e); }
+.popup.themed .zipItem .size { background: var(--panel); border-color: var(--line); }
+.popup.themed .rankFoot .name { color: var(--accent); }
+.popup.themed .rankFoot .fill { background: var(--barFill, linear-gradient(90deg, #dba617, #ff9d2f)); }
+.popup.themed .rack { border-color: var(--line, #2b313c); }
+/* t0 兵卒: 鉄板グレー */
+.tv0 { --bg: linear-gradient(165deg, #191d24, #12151b); --panel: #10131a; --line: #242a35; --frame: #2b313c; --accent: #ffb020; }
+/* t1 下士官: 銅・褐色 */
+.tv1 { --bg: linear-gradient(165deg, #33200f, #1c1108); --panel: #26180b; --line: #4a301f; --frame: #a06a30; --accent: #f0a860;
+  --halo: rgba(160,106,48,.35); --barFill: linear-gradient(90deg, #8a5a2e, #f0a860); }
+/* t2 尉官: 鋼青・銀 */
+.tv2 { --bg: linear-gradient(165deg, #1e2a3c, #111722); --panel: #17202e; --line: #2e4058; --frame: #b8c6da; --accent: #e4edf9;
+  --halo: rgba(184,198,218,.4); --barFill: linear-gradient(90deg, #6d84a3, #e4edf9); }
+/* t3 佐官: 黄金 */
+.tv3 { --bg: radial-gradient(circle at 50% -20%, #4a3708, #201806 75%); --panel: #2b2109; --line: #574413; --frame: #ffc83c; --accent: #ffd75e;
+  --halo: rgba(255,200,60,.45); --barFill: linear-gradient(90deg, #dba617, #ffd75e); }
+/* t4 将官: 深緑×金 */
+.tv4 { --bg: linear-gradient(165deg, #12301c, #081a0e); --panel: #0d2415; --line: #1f4a2e; --frame: #ffd75e; --accent: #ffd75e;
+  --halo: rgba(55,214,122,.35); --barFill: linear-gradient(90deg, #37d67a, #ffd75e); }
+/* t5 大将: 緋色 */
+.tv5 { --bg: linear-gradient(165deg, #4a120a, #200705); --panel: #350d07; --line: #6b1f12; --frame: #ff5722; --accent: #ffd75e;
+  --halo: rgba(255,87,34,.5); --barFill: linear-gradient(90deg, #ff5722, #ffd75e); }
+/* t6 元帥: 漆黒×金 */
+.tv6 { --bg: linear-gradient(165deg, #16130c, #060504); --panel: #1c180e; --line: #4a3c14; --frame: #ffd75e; --accent: #ffd75e;
+  --halo: rgba(255,215,94,.45); --barFill: linear-gradient(90deg, #8a6d10, #ffd75e); }
+/* t7 砲神: 宇宙+虹枠 */
+.popup.themed.tv7 { border-color: transparent;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(176,106,243,.45), transparent 45%),
+    radial-gradient(circle at 80% 70%, rgba(106,176,243,.35), transparent 45%),
+    radial-gradient(circle at 60% 25%, rgba(255,87,34,.25), transparent 40%),
+    linear-gradient(165deg, #171126, #0a0714) padding-box,
+    linear-gradient(135deg, #ff5722, #ffd75e, #37d67a, #6ab0f3, #b06af3) border-box;
+  --panel: rgba(30,20,50,.75); --line: #4a2f78; --accent: #ffd75e;
+  --halo: rgba(176,106,243,.5);
+  --barFill: linear-gradient(90deg, #ff5722, #ffd75e, #37d67a, #6ab0f3, #b06af3); }
+/* t5: メタリック光沢+司令旗ストライプ */
+.popup.themed.tv5::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  background:
+    linear-gradient(115deg, transparent 28%, rgba(255,255,255,.06) 44%, rgba(255,255,255,.16) 50%, rgba(255,255,255,.04) 56%, transparent 72%),
+    repeating-linear-gradient(-45deg, rgba(255,215,94,.85) 0 9px, rgba(140,30,15,.9) 9px 18px);
+  background-size: 100% 100%, 100% 6px;
+  background-position: 0 0, 0 0;
+  background-repeat: no-repeat, no-repeat; }
+/* t6: 三重の額縁+静止サンバースト */
+.popup.themed.tv6::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; z-index: 2;
+  box-shadow: inset 0 0 0 2px rgba(255,215,94,.55), inset 0 0 0 5px rgba(232,238,247,.22), inset 0 0 0 6px rgba(255,215,94,.25);
+  background: repeating-conic-gradient(from -90deg at 50% 0%, rgba(255,215,94,.13) 0 5deg, transparent 5deg 14deg);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 48%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 48%); }
+.popup.themed.tv6 { box-shadow: 0 0 0 3px var(--halo, transparent), 0 0 24px rgba(255,215,94,.25), 0 8px 24px rgba(0,0,0,.5); }
+/* t7: スポットライト+ビネット */
+.popup.themed.tv7::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; z-index: 2;
+  background:
+    radial-gradient(circle at 50% 32%, rgba(255,255,255,.09), transparent 52%),
+    radial-gradient(circle at 50% 55%, transparent 55%, rgba(0,0,0,.5) 100%); }

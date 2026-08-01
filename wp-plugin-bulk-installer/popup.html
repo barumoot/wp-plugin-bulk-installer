@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<style>
+  body { font-family: "Segoe UI", "Hiragino Sans", sans-serif; width: 440px; margin: 0; padding: 16px; font-size: 13px; color: #1d2327; }
+  h1 { font-size: 15px; margin: 0; flex: 1; }
+  #headRow { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+  #site { color: #2271b1; font-size: 12px; margin-bottom: 10px; word-break: break-all; }
+  #notice { background: #fcf9e8; border-left: 4px solid #dba617; padding: 8px 10px; margin-bottom: 12px; display: none; }
+  button { background: #2271b1; color: #fff; border: 0; border-radius: 3px; padding: 6px 14px; cursor: pointer; font-size: 13px; }
+  button.secondary { background: #f6f7f7; color: #2271b1; border: 1px solid #2271b1; padding: 5px 10px; }
+  button:disabled { background: #dcdcde; color: #a7aaad; border: 0; cursor: default; }
+  #options { margin-bottom: 12px; padding: 8px 10px; background: #f6f7f7; border-radius: 3px; color: #50575e; display: flex; gap: 16px; }
+  #options label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+  #search { width: 100%; box-sizing: border-box; padding: 6px 10px; margin-bottom: 8px; border: 1px solid #dcdcde; border-radius: 3px; font-size: 13px; }
+  #search:focus { outline: none; border-color: #2271b1; box-shadow: 0 0 0 1px #2271b1; }
+  #tagFilter { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+  #tagFilter:empty { display: none; }
+  #tagFilter .label { color: #50575e; font-size: 12px; align-self: center; }
+  .chip { background: #f6f7f7; border: 1px solid #dcdcde; color: #50575e; border-radius: 12px; font-size: 12px; padding: 3px 12px; cursor: pointer; }
+  .chip:hover { border-color: #2271b1; color: #2271b1; }
+  .chip.on { background: #2271b1; border-color: #2271b1; color: #fff; }
+  #zipList { max-height: 320px; overflow-y: auto; border: 1px solid #dcdcde; border-radius: 3px; margin-bottom: 12px; }
+  #zipList:empty { display: none; }
+  .zipItem { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-bottom: 1px solid #f0f0f1; }
+  .zipItem:last-child { border-bottom: 0; }
+  .zipItem:hover { background: #f6f7f7; }
+  .zipItem label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+  .zipItem label .file { display: block; color: #a7aaad; font-size: 10px; margin-top: 1px; }
+  .zipItem label .pname { display: block; color: #787c82; font-size: 11px; margin-top: 1px; }
+  .zipItem .size { color: #a7aaad; font-size: 11px; }
+  .zipItem .status { font-size: 11px; min-width: 64px; text-align: right; }
+  .status.ok { color: #00a32a; }
+  .status.err { color: #d63638; }
+  .status.run { color: #dba617; }
+  #controls { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+  #log { font-size: 11px; color: #50575e; white-space: pre-wrap; max-height: 100px; overflow-y: auto; }
+  #log:not(:empty) { border-top: 1px solid #f0f0f1; padding-top: 8px; }
+</style>
+</head>
+<body>
+  <div id="headRow">
+    <h1>WPプラグイン一括インストーラー</h1>
+    <button id="refresh" class="secondary" title="一覧を再読込">↻</button>
+    <button id="openOptions" class="secondary" title="設定・タグ管理ページを開く">⚙ 設定</button>
+  </div>
+  <div id="site"></div>
+  <div id="options">
+    <label><input type="checkbox" id="selectAll"> 全選択</label>
+    <label><input type="checkbox" id="optOverwrite" checked> 既存は置き換え</label>
+    <label><input type="checkbox" id="optActivate" checked> 有効化する</label>
+  </div>
+  <div id="notice"></div>
+  <input type="search" id="search" placeholder="検索(表示名・ファイル名・プラグイン名・説明)">
+  <div id="tagFilter"></div>
+  <div id="zipList"></div>
+  <div id="controls">
+    <button id="install" disabled>インストール実行</button>
+  </div>
+  <div id="log"></div>
+  <script src="common.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>WPプラグイン一括インストーラー 設定</title>
+<style>
+  body { font-family: "Segoe UI", "Hiragino Sans", sans-serif; margin: 0; padding: 24px; font-size: 13px; color: #1d2327; background: #f0f0f1; }
+  .card { background: #fff; border: 1px solid #dcdcde; border-radius: 4px; padding: 16px 20px; max-width: 760px; margin: 0 auto 16px; }
+  h1 { font-size: 18px; margin: 0 auto 16px; max-width: 760px; padding: 0 4px; }
+  h2 { font-size: 14px; margin: 0 0 10px; }
+  label.row { display: block; margin: 6px 0; }
+  .hint { color: #787c82; font-size: 12px; margin-top: 4px; }
+  button.primary { background: #2271b1; color: #fff; border: 0; border-radius: 3px; padding: 5px 14px; cursor: pointer; font-size: 13px; }
+  button.secondary { background: #f6f7f7; color: #2271b1; border: 1px solid #2271b1; border-radius: 3px; padding: 4px 10px; cursor: pointer; font-size: 12px; }
+  #saved { color: #00a32a; font-size: 12px; margin-left: 8px; visibility: hidden; }
+  .tagChip { background: #f6f7f7; border: 1px solid #dcdcde; color: #50575e; border-radius: 12px; font-size: 12px; padding: 2px 8px 2px 12px; display: inline-flex; align-items: center; gap: 4px; }
+  .tagChip button { background: none; border: 0; color: #d63638; cursor: pointer; font-size: 12px; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #f0f0f1; font-size: 12px; vertical-align: middle; }
+  th { color: #50575e; font-weight: normal; background: #f6f7f7; }
+  td.file { color: #50575e; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  td.file .size { color: #a7aaad; font-size: 11px; margin-left: 4px; }
+  td input[type=text] { width: 100%; box-sizing: border-box; padding: 3px 6px; }
+  .tagCell label { display: inline-flex; align-items: center; gap: 3px; margin-right: 10px; white-space: nowrap; }
+  #zipEmpty { color: #787c82; font-size: 12px; margin-top: 10px; }
+  #folderInfo { color: #50575e; font-size: 12px; }
+
+  /* ===== 隠しスイッチ(スキン解放前)— ポップアップの発射スイッチと同じUI ===== */
+  #bombCard { padding: 28px 0; }
+  .switchBox { position: relative; width: 108px; height: 138px; margin: 0 auto; }
+  .switchBase { position: absolute; inset: 0; background: linear-gradient(180deg, #3a3f47, #23272e); border-radius: 10px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 5px 10px rgba(0,0,0,.35); display: grid; place-items: end center; padding-bottom: 8px; }
+  .switchBase span { color: #aab2bd; font-size: 10px; letter-spacing: 3px; }
+  .switchBtn { position: absolute; left: 50%; top: 54px; transform: translateX(-50%); width: 52px; height: 52px; border-radius: 50%; border: 0;
+    background: radial-gradient(circle at 35% 30%, #ff8577, #d23324 65%, #931c11); box-shadow: 0 4px 0 #6f150c, inset 0 3px 6px rgba(255,255,255,.4); pointer-events: none; }
+  .switchBox.open .switchBtn { pointer-events: auto; cursor: pointer; }
+  .switchBtn.pressed { transform: translateX(-50%) translateY(4px); box-shadow: 0 0 0 #6f150c, inset 0 3px 8px rgba(0,0,0,.35); }
+  .switchCover { position: absolute; left: 7px; right: 7px; top: 40px; height: 78px; border-radius: 8px 8px 5px 5px;
+    background: linear-gradient(180deg, rgba(255,200,60,.94), rgba(230,160,20,.94)); border: 1px solid #a87b10;
+    transform-origin: top center; transition: transform .35s cubic-bezier(.5,-.3,.4,1.4); cursor: pointer;
+    display: grid; place-items: center; font-size: 15px; font-weight: 800; color: #5c3d05; letter-spacing: 3px;
+    background-image: repeating-linear-gradient(45deg, rgba(0,0,0,.12) 0 10px, transparent 10px 20px); }
+  .switchCover:hover { filter: brightness(1.08); }
+  .switchBox.open .switchCover { transform: rotateX(125deg); cursor: default; }
+
+  /* 確認ダイアログ */
+  #bombDialog { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; z-index: 100; }
+  #bombDialog.show { display: flex; }
+  #bombDialog .box { background: #fff; border-radius: 6px; padding: 24px 28px; text-align: center; box-shadow: 0 8px 30px rgba(0,0,0,.3); }
+  #bombDialog .box p { margin: 0 0 16px; font-size: 14px; }
+  #bombDialog .box .btns { display: flex; gap: 10px; justify-content: center; }
+  #bombYes { background: #d63638; color: #fff; border: 0; border-radius: 3px; padding: 6px 18px; cursor: pointer; font-size: 13px; }
+  #bombNo { background: #f6f7f7; color: #50575e; border: 1px solid #dcdcde; border-radius: 3px; padding: 6px 18px; cursor: pointer; font-size: 13px; }
+
+  /* 爆発演出 */
+  #boomOverlay { position: fixed; inset: 0; z-index: 200; display: none; pointer-events: none; overflow: hidden; }
+  #boomOverlay.show { display: block; }
+  #boomOverlay { --cx: 50%; --cy: 50%; }
+  #boomFlash { position: absolute; inset: 0; background: radial-gradient(circle at var(--cx) var(--cy), #fff 0%, #ffb347 40%, #ff5722 70%, transparent 100%); opacity: 0; }
+  #boomOverlay.show #boomFlash { animation: boomFlash 1.1s ease-out forwards; }
+  @keyframes boomFlash { 0% { opacity: 0; } 8% { opacity: 1; } 100% { opacity: 0; } }
+  #boomEmoji { position: absolute; left: var(--cx); top: var(--cy); transform: translate(-50%, -50%) scale(0); font-size: 120px; }
+  #boomOverlay.show #boomEmoji { animation: boomPop 1.1s ease-out forwards; }
+  @keyframes boomPop { 0% { transform: translate(-50%,-50%) scale(0); opacity: 1; } 30% { transform: translate(-50%,-50%) scale(1.6); } 100% { transform: translate(-50%,-50%) scale(2.2); opacity: 0; } }
+  .boomP { position: absolute; left: var(--cx); top: var(--cy); font-size: 22px; animation: boomFly 1s ease-out forwards; }
+  @keyframes boomFly { 0% { transform: translate(0,0); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
+  body.shake > :not(#boomOverlay):not(#bombDialog) { animation: bodyShake .5s; }
+  @keyframes bodyShake { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-6px,3px); } 40% { transform: translate(5px,-4px); } 60% { transform: translate(-4px,2px); } 80% { transform: translate(3px,-2px); } }
+
+  /* 解放時のスキン欄出現 */
+  #skinCard.reveal { animation: skinReveal .6s ease-out; }
+  @keyframes skinReveal { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+  <h1>WPプラグイン一括インストーラー 設定</h1>
+
+  <div class="card">
+    <h2>ポップアップを開いたときのデフォルト状態</h2>
+    <label class="row"><input type="checkbox" id="defSelectAll"> 全選択を ON にする</label>
+    <label class="row"><input type="checkbox" id="defOverwrite"> 「既存は置き換え」を ON にする</label>
+    <label class="row"><input type="checkbox" id="defActivate"> 「有効化する」を ON にする</label>
+    <div class="hint">変更は自動保存されます<span id="saved">✓ 保存しました</span></div>
+  </div>
+
+  <div class="card">
+    <h2>タグの作成・削除</h2>
+    <div style="display:flex; gap:6px;">
+      <input type="text" id="newTag" placeholder="新しいタグ名" style="flex:1; padding:4px 8px;">
+      <button id="addTag" class="primary">追加</button>
+    </div>
+    <div id="tagListBox" style="margin-top:10px; display:flex; flex-wrap:wrap; gap:6px;"></div>
+  </div>
+
+  <div class="card">
+    <h2>zip ファイルの表示名・タグ</h2>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span style="color:#50575e; white-space:nowrap;">zip の置き場所:</span>
+      <input type="text" id="pluginsPath" style="flex:1; padding:3px 6px; color:#50575e;" title="拡張フォルダ内の plugins フォルダのフルパス">
+      <button id="copyPath" class="secondary">パスをコピー</button>
+      <button id="reload" class="secondary">↻ 再読込</button>
+    </div>
+    <div class="hint">拡張はセキュリティ上エクスプローラーを直接開けないため、パスをコピーしてエクスプローラーのアドレスバーに貼り付けてください。表示名: ポップアップの一覧に出る日本語名(空欄ならファイル名のまま)。タグ: チェックした zip がポップアップの絞り込みチップの対象になります。どちらも自動保存。</div>
+    <table id="zipTable" style="display:none">
+      <thead><tr><th style="width:35%">ファイル名</th><th style="width:30%">表示名</th><th>タグ</th></tr></thead>
+      <tbody id="zipBody"></tbody>
+    </table>
+    <div id="zipEmpty" style="display:none">zip が見つかりません。拡張の plugins/ フォルダに zip を置くか、ポップアップでフォルダを選択してください。</div>
+  </div>
+
+  <div class="card" id="skinCard" style="display:none">
+    <h2>スキン(見た目)</h2>
+    <label class="row"><input type="radio" name="skin" value="simple" id="skinSimple"> シンプル — 通常のインストーラー。演出・階級・レア要素は一切表示されません</label>
+    <label class="row"><input type="radio" name="skin" value="cannon" id="skinCannon"> 🧨 砲撃キャノン — 大砲UI・発射演出・階級(昇進)・確率レア演出が有効になります</label>
+    <div class="hint">スキンと累計インストール数(階級)は Chrome アカウントに同期保存されます。シンプルに戻しても累計は消えず、次に砲撃キャノンへ切り替えたとき階級はそのまま引き継がれます。</div>
+  </div>
+
+  <div id="bombCard" style="display:none">
+    <div style="height: 90vh;"></div>
+    <div class="switchBox" id="bombSwitchBox">
+      <div class="switchBase"><span>?????</span></div>
+      <button class="switchBtn" id="bombBtn"></button>
+      <div class="switchCover" id="bombCover">? ? ?</div>
+    </div>
+  </div>
+
+  <div id="bombDialog">
+    <div class="box">
+      <p>スイッチを押しますか?</p>
+      <div class="btns">
+        <button id="bombYes">押す</button>
+        <button id="bombNo">やめておく</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="boomOverlay">
+    <div id="boomFlash"></div>
+    <div id="boomEmoji">💥</div>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

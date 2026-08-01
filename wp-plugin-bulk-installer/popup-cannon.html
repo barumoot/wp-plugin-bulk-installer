@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="skin-cannon.css">
+</head>
+<body>
+<div class="popup themed tv0" id="pop">
+  <div class="headRow">
+    <div class="cannonBox">
+      <svg class="cannonSvg" id="cannon" viewBox="0 0 46 30">
+        <rect x="6" y="22" width="26" height="5" rx="2.5" fill="#6b4a2f"/>
+        <circle cx="13" cy="26" r="3.5" fill="#3a3f47"/><circle cx="25" cy="26" r="3.5" fill="#3a3f47"/>
+        <g transform="rotate(-18 14 18)"><rect x="10" y="14" width="30" height="8" rx="4" fill="#4a5058"/><rect x="36" y="13.4" width="5" height="9.2" rx="2" fill="#3a3f47"/></g>
+        <circle cx="14" cy="18" r="5.5" fill="#565d66"/>
+      </svg>
+      <span class="muzzlePuff" id="muzzlePuff">💨</span>
+    </div>
+    <h1>WPプラグイン一括砲撃キャノン</h1>
+    <button class="mini" id="refresh" title="一覧を再読込">↻</button>
+    <button class="mini" id="openOptions" title="設定・タグ管理ページを開く">⚙ 設定</button>
+  </div>
+  <div class="site" id="site"></div>
+  <div class="notice" id="notice"></div>
+  <div class="cols">
+    <div class="mainCol">
+      <div class="opts">
+        <label><input type="checkbox" id="selectAll"> 全装填</label>
+        <label><input type="checkbox" id="optOverwrite" checked> 既存は置き換え</label>
+        <label><input type="checkbox" id="optActivate" checked> 有効化する</label>
+      </div>
+      <input type="search" class="search" id="search" placeholder="検索(表示名・ファイル名・プラグイン名・説明)">
+      <div class="tagFilter" id="tagFilter"></div>
+      <div class="zipList" id="zipList"></div>
+      <div class="fuseWrap" id="fuse"><div class="fuseBurn" id="fuseBurn"></div><div class="spark" id="spark" style="left:0%"></div></div>
+    </div>
+    <div class="sideCol">
+      <div class="rack">
+        <span class="rackLabel">弾 倉</span>
+        <div class="rackSlots" id="rackSlots"></div>
+        <div class="ammoText" id="ammoText"></div>
+      </div>
+      <div class="switchBox" id="fireSwitch">
+        <div class="switchBase"><span>FIRE</span></div>
+        <button class="switchBtn" id="switchBtn"></button>
+        <div class="switchCover" id="switchCover">発 射</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rankFoot" id="rankFoot">
+    <span class="icon" id="rankIcon">🔰</span>
+    <span>階級: <span class="name" id="rankName">新兵</span></span>
+    <span class="bar"><span class="fill" id="rankFill" style="width:0%"></span></span>
+    <span class="next" id="rankNext"></span>
+  </div>
+
+  <div class="log" id="log"></div>
+
+  <div class="failBar" id="failBar"></div>
+
+  <div class="kaboomOverlay" id="kaboomOverlay">
+    <div class="kaboomBurst" id="kaboomBurst"></div>
+    <div class="kaboomRing" id="kaboomRing"></div>
+    <div class="kaboomText" id="kaboomText" data-text="全弾命中!!">全弾命中!!</div>
+    <div class="kaboomSub" id="kaboomSub"></div>
+  </div>
+
+  <div class="promoOverlay" id="promoOverlay">
+    <div class="promoCard">
+      <div class="promoRays"></div>
+      <div class="promoIcon" id="promoIcon">🏅</div>
+      <div class="promoTitle" id="promoTitle">昇 進</div>
+      <div class="promoRanks"><span id="promoFrom"></span> ➜ <span class="to" id="promoTo"></span></div>
+      <div class="promoSub" id="promoSub"></div>
+      <button class="promoClose" id="promoClose">拝命する</button>
+    </div>
+  </div>
+</div>
+<script src="common.js"></script>
+<script src="popup-cannon.js"></script>
+</body>
+</html>
