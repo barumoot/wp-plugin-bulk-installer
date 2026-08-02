@@ -75,19 +75,12 @@ async function enrichMeta() {
 }
 
 async function listInternalZips() {
-  const dir = await WPBI.getInternalPluginsDir();
-  if (!dir) {
-    showNotice('拡張フォルダ内に plugins フォルダが見つかりません。wp-plugin-bulk-installer/plugins/ を作成して zip を入れてください。');
+  const r = await WPBI.listZips();
+  if (r.source === 'none') {
+    showNotice('拡張フォルダ内に plugins フォルダを作成し、zip を入れてください。');
     return false;
   }
-  zipEntries = [];
-  for (const entry of await WPBI.readAllEntries(dir)) {
-    if (entry.isFile && entry.name.toLowerCase().endsWith('.zip')) {
-      const file = await WPBI.entryToFile(entry);
-      zipEntries.push({ name: entry.name, size: file.size, getFile: () => WPBI.entryToFile(entry) });
-    }
-  }
-  zipEntries.sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+  zipEntries = r.zips;
   if (settings.defSelectAll && !listInternalZips._initialized) {
     zipEntries.forEach((z) => selected.add(z.name));
   }
@@ -242,6 +235,8 @@ $('selectAll').addEventListener('change', (e) => {
 $('search').addEventListener('input', () => renderList());
 $('refresh').addEventListener('click', () => listInternalZips());
 $('openOptions').addEventListener('click', () => chrome.runtime.openOptionsPage());
+WPBI.addShortcutButtons($('openOptions'), 'mini');
+
 
 /* ================= 発射演出パーツ ================= */
 function cannonFire() {

@@ -94,6 +94,35 @@ async function loadSettings() {
   }
 }
 
+// ===== ポップアップのショートカット(パスコピー・リンク) =====
+async function initShortcuts() {
+  const { shortcutPath = '', shortcutLink = { url: '', icon: '🔗' } } =
+    await chrome.storage.local.get(['shortcutPath', 'shortcutLink']);
+  const pathIn = $('shortcutPath');
+  pathIn.value = shortcutPath;
+  pathIn.addEventListener('change', async () => {
+    await chrome.storage.local.set({ shortcutPath: pathIn.value.trim() });
+    flashSaved();
+  });
+  const urlIn = $('shortcutUrl');
+  urlIn.value = shortcutLink.url || '';
+  let icon = shortcutLink.icon || '🔗';
+  const saveLink = async () => {
+    await chrome.storage.local.set({ shortcutLink: { url: urlIn.value.trim(), icon } });
+    flashSaved();
+  };
+  urlIn.addEventListener('change', saveLink);
+  document.querySelectorAll('.iconPick').forEach((b) => {
+    b.classList.toggle('on', b.dataset.icon === icon);
+    b.addEventListener('click', () => {
+      icon = b.dataset.icon;
+      document.querySelectorAll('.iconPick').forEach((x) => x.classList.toggle('on', x === b));
+      saveLink();
+    });
+  });
+}
+initShortcuts();
+
 // ===== タグの作成・削除 =====
 async function loadTagList() {
   const { tagList = [] } = await chrome.storage.local.get('tagList');
@@ -146,66 +175,13 @@ $('addTag').addEventListener('click', addTag);
 $('newTag').addEventListener('keydown', (e) => { if (e.key === 'Enter') addTag(); });
 
 // ===== zip 一覧の取得(拡張内 plugins/) =====
-function getInternalPluginsDir() {
-  return new Promise((res) => {
-    chrome.runtime.getPackageDirectoryEntry((root) => {
-      root.getDirectory('plugins', {}, (dir) => res(dir), () => res(null));
-    });
-  });
-}
-
-function readAllEntries(dir) {
-  return new Promise((res, rej) => {
-    const reader = dir.createReader();
-    const all = [];
-    (function next() {
-      reader.readEntries((entries) => {
-        if (!entries.length) return res(all);
-        all.push(...entries);
-        next();
-      }, rej);
-    })();
-  });
-}
-
 let zipFiles = []; // {name, size}
 
 async function loadZips() {
-  zipFiles = [];
-  const internal = await getInternalPluginsDir();
-  if (internal) {
-    for (const entry of await readAllEntries(internal)) {
-      if (entry.isFile && entry.name.toLowerCase().endsWith('.zip')) {
-        const file = await new Promise((res, rej) => entry.file(res, rej));
-        zipFiles.push({ name: entry.name, size: file.size });
-      }
-    }
-  }
-  zipFiles.sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+  const r = await WPBI.listZips();
+  zipFiles = r.zips.map((z) => ({ name: z.name, size: z.size }));
   renderZipTable();
 }
-
-// ===== plugins フォルダのパス表示・コピー =====
-// 拡張は自身のディスク上のパスを取得できないため、既定値を保存しつつ編集可能にする
-const DEFAULT_PLUGINS_PATH = 'C:\\Users\\(ユーザー名)\\…\\wp-plugin-bulk-installer\\plugins';
-
-async function initPathRow() {
-  const { pluginsPath } = await chrome.storage.local.get('pluginsPath');
-  const input = $('pluginsPath');
-  input.value = pluginsPath || DEFAULT_PLUGINS_PATH;
-  input.addEventListener('change', async () => {
-    await chrome.storage.local.set({ pluginsPath: input.value.trim() });
-    flashSaved();
-  });
-  $('copyPath').addEventListener('click', async () => {
-    await navigator.clipboard.writeText(input.value.trim());
-    const btn = $('copyPath');
-    const orig = btn.textContent;
-    btn.textContent = '✓ コピーしました';
-    setTimeout(() => (btn.textContent = orig), 1200);
-  });
-}
-initPathRow();
 
 function fmtSize(n) {
   if (n > 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + ' MB';

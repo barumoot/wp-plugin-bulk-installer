@@ -86,6 +86,68 @@ WPBI.readAllEntries = (dir) =>
 
 WPBI.entryToFile = (entry) => new Promise((res, rej) => entry.file(res, rej));
 
+// ===== zip 一覧(拡張内 plugins/) =====
+// 戻り値: { source: 'internal'|'none', zips: [{name,size,getFile}] }
+WPBI.listZips = async () => {
+  const dir = await WPBI.getInternalPluginsDir();
+  if (!dir) return { source: 'none', zips: [] };
+  const zips = [];
+  for (const entry of await WPBI.readAllEntries(dir)) {
+    if (entry.isFile && entry.name.toLowerCase().endsWith('.zip')) {
+      const file = await WPBI.entryToFile(entry);
+      zips.push({ name: entry.name, size: file.size, getFile: () => WPBI.entryToFile(entry) });
+    }
+  }
+  zips.sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+  return { source: 'internal', zips };
+};
+
+// ===== ポップアップのショートカットボタン(設定ページで登録) =====
+// shortcutPath: 入力パスをコピーする 📁 ボタン / shortcutLink: {url, icon} URLを開くボタン
+// icon は絵文字、または下記の画像キー(Google ドライブ・Notion 等のロゴ)
+WPBI.SHORTCUT_ICON_IMGS = {
+  drive: 'icons/shortcut-drive.png',
+  notion: 'icons/shortcut-notion.png',
+};
+
+WPBI.setShortcutIcon = (el, icon) => {
+  const src = WPBI.SHORTCUT_ICON_IMGS[icon];
+  if (src) {
+    el.textContent = '';
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = icon;
+    img.style.cssText = 'width:15px; height:15px; vertical-align:-2px;';
+    el.appendChild(img);
+  } else {
+    el.textContent = icon;
+  }
+};
+WPBI.addShortcutButtons = async (beforeEl, btnClass) => {
+  const { shortcutPath = '', shortcutLink = null } = await chrome.storage.local.get(['shortcutPath', 'shortcutLink']);
+  const parent = beforeEl.parentElement;
+  if (shortcutPath) {
+    const b = document.createElement('button');
+    b.className = btnClass;
+    b.textContent = '📁';
+    b.title = 'パスをコピー: ' + shortcutPath;
+    b.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(shortcutPath);
+      b.textContent = '✓';
+      setTimeout(() => (b.textContent = '📁'), 1200);
+    });
+    parent.insertBefore(b, beforeEl);
+  }
+  if (shortcutLink && shortcutLink.url) {
+    const b = document.createElement('button');
+    b.className = btnClass;
+    WPBI.setShortcutIcon(b, shortcutLink.icon || '🔗');
+    b.title = shortcutLink.url;
+    b.addEventListener('click', () => chrome.tabs.create({ url: shortcutLink.url }));
+    parent.insertBefore(b, beforeEl);
+  }
+};
+
 // ===== zip 内のプラグインヘッダー(Plugin Name / Description)抽出 =====
 // 壊れた zip・ヘッダー無しは null を返して静かにスキップ
 WPBI.extractPluginMeta = async (file) => {

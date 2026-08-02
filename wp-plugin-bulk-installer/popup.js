@@ -91,21 +91,14 @@ async function checkTab() {
   return false;
 }
 
-// ===== 拡張内 plugins/ フォルダ(あれば自動使用) =====
+// ===== zip 一覧(拡張内 plugins/) =====
 async function listInternalZips() {
-  const dir = await WPBI.getInternalPluginsDir();
-  if (!dir) {
-    showNotice('拡張フォルダ内に plugins フォルダが見つかりません。wp-plugin-bulk-installer/plugins/ を作成して zip を入れてください。');
+  const r = await WPBI.listZips();
+  if (r.source === 'none') {
+    showNotice('拡張フォルダ内に plugins フォルダを作成し、zip を入れてください。');
     return false;
   }
-  zipEntries = [];
-  for (const entry of await WPBI.readAllEntries(dir)) {
-    if (entry.isFile && entry.name.toLowerCase().endsWith('.zip')) {
-      const file = await WPBI.entryToFile(entry);
-      zipEntries.push({ name: entry.name, size: file.size, getFile: () => WPBI.entryToFile(entry) });
-    }
-  }
-  zipEntries.sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+  zipEntries = r.zips;
   // 設定「全選択を ON にする」は初回読み込み時のみ適用
   if (settings.defSelectAll && !listInternalZips._initialized) {
     zipEntries.forEach((z) => selected.add(z.name));
@@ -194,6 +187,7 @@ function renderList() {
 
 $('refresh').addEventListener('click', () => listInternalZips());
 
+
 $('search').addEventListener('input', () => renderList());
 
 // 全選択 = いま表示されている zip だけを対象に選択/解除(非表示の選択は維持)
@@ -252,6 +246,7 @@ $('install').addEventListener('click', async () => {
 
 // ===== 初期化 =====
 $('openOptions').addEventListener('click', () => chrome.runtime.openOptionsPage());
+WPBI.addShortcutButtons($('openOptions'), 'secondary');
 
 (async () => {
   // 砲撃キャノンスキンが選択されていれば専用ポップアップへ切り替え

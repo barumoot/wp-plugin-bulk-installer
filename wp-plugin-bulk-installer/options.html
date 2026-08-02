@@ -23,6 +23,9 @@
   td input[type=text] { width: 100%; box-sizing: border-box; padding: 3px 6px; }
   .tagCell label { display: inline-flex; align-items: center; gap: 3px; margin-right: 10px; white-space: nowrap; }
   #zipEmpty { color: #787c82; font-size: 12px; margin-top: 10px; }
+  .iconPick { background: #f6f7f7; border: 1px solid #dcdcde; border-radius: 4px; font-size: 16px; padding: 3px 8px; cursor: pointer; }
+  .iconPick:hover { border-color: #2271b1; }
+  .iconPick.on { background: #fff; border-color: #2271b1; box-shadow: 0 0 0 1px #2271b1; }
   #folderInfo { color: #50575e; font-size: 12px; }
 
   /* ===== 隠しスイッチ(スキン解放前)— ポップアップの発射スイッチと同じUI ===== */
@@ -84,6 +87,29 @@
   </div>
 
   <div class="card">
+    <h2>ポップアップのショートカット</h2>
+    <h3 style="font-size:13px; margin:0 0 6px;">エクスプローラー(パスコピー)</h3>
+    <input type="text" id="shortcutPath" placeholder="例: C:\Users\(ユーザー名)\Documents\wp-plugin-bulk-installer\plugins" style="width:100%; box-sizing:border-box; padding:4px 8px;">
+    <div class="hint">拡張を置いたフォルダ内の plugins フォルダのパスを入力しておくと、ポップアップに 📁 ボタンが表示され、クリックでこのパスをコピーします(エクスプローラーのアドレスバーに貼り付けて zip 置き場をすぐ開けます)。空欄にするとボタンは非表示。自動保存。</div>
+    <h3 style="font-size:13px; margin:14px 0 6px;">リンク</h3>
+    <input type="text" id="shortcutUrl" placeholder="例: https://drive.google.com/drive/my-drive" style="width:100%; box-sizing:border-box; padding:4px 8px;">
+    <div style="display:flex; align-items:center; gap:6px; margin-top:8px;">
+      <span style="color:#50575e; font-size:12px;">アイコン:</span>
+      <button class="iconPick" data-icon="drive" title="Google ドライブ"><img src="icons/shortcut-drive.png" alt="Drive" style="width:16px; height:16px; vertical-align:-3px;"></button>
+      <button class="iconPick" data-icon="notion" title="Notion"><img src="icons/shortcut-notion.png" alt="Notion" style="width:16px; height:16px; vertical-align:-3px;"></button>
+      <button class="iconPick" data-icon="🔗">🔗</button>
+      <button class="iconPick" data-icon="🌐">🌐</button>
+      <button class="iconPick" data-icon="⭐">⭐</button>
+      <button class="iconPick" data-icon="🏠">🏠</button>
+      <button class="iconPick" data-icon="📝">📝</button>
+      <button class="iconPick" data-icon="🛠️">🛠️</button>
+      <button class="iconPick" data-icon="📊">📊</button>
+      <button class="iconPick" data-icon="💡">💡</button>
+    </div>
+    <div class="hint">Google ドライブや Notion など、プラグイン管理でよく開くページを登録する用です。入力するとポップアップに選んだアイコンのボタンが表示され、クリックでこの URL を新しいタブで開きます。空欄にするとボタンは非表示。自動保存。</div>
+  </div>
+
+  <div class="card">
     <h2>タグの作成・削除</h2>
     <div style="display:flex; gap:6px;">
       <input type="text" id="newTag" placeholder="新しいタグ名" style="flex:1; padding:4px 8px;">
@@ -94,25 +120,22 @@
 
   <div class="card">
     <h2>zip ファイルの表示名・タグ</h2>
-    <div style="display:flex; align-items:center; gap:8px;">
-      <span style="color:#50575e; white-space:nowrap;">zip の置き場所:</span>
-      <input type="text" id="pluginsPath" style="flex:1; padding:3px 6px; color:#50575e;" title="拡張フォルダ内の plugins フォルダのフルパス">
-      <button id="copyPath" class="secondary">パスをコピー</button>
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
       <button id="reload" class="secondary">↻ 再読込</button>
     </div>
-    <div class="hint">拡張はセキュリティ上エクスプローラーを直接開けないため、パスをコピーしてエクスプローラーのアドレスバーに貼り付けてください。表示名: ポップアップの一覧に出る日本語名(空欄ならファイル名のまま)。タグ: チェックした zip がポップアップの絞り込みチップの対象になります。どちらも自動保存。</div>
+    <div class="hint">拡張フォルダ内の plugins フォルダに置いた zip がポップアップの一覧に出ます。</div>
     <table id="zipTable" style="display:none">
       <thead><tr><th style="width:35%">ファイル名</th><th style="width:30%">表示名</th><th>タグ</th></tr></thead>
       <tbody id="zipBody"></tbody>
     </table>
-    <div id="zipEmpty" style="display:none">zip が見つかりません。拡張の plugins/ フォルダに zip を置くか、ポップアップでフォルダを選択してください。</div>
+    <div id="zipEmpty" style="display:none">zip が見つかりません。拡張フォルダ内の plugins フォルダに zip を置いてください。</div>
   </div>
 
   <div class="card" id="skinCard" style="display:none">
     <h2>スキン(見た目)</h2>
     <label class="row"><input type="radio" name="skin" value="simple" id="skinSimple"> シンプル — 通常のインストーラー。演出・階級・レア要素は一切表示されません</label>
     <label class="row"><input type="radio" name="skin" value="cannon" id="skinCannon"> 🧨 砲撃キャノン — 大砲UI・発射演出・階級(昇進)・確率レア演出が有効になります</label>
-    <div class="hint">スキンと累計インストール数(階級)は Chrome アカウントに同期保存されます。シンプルに戻しても累計は消えず、次に砲撃キャノンへ切り替えたとき階級はそのまま引き継がれます。</div>
+    <div class="hint">シンプルに戻しても累計は消えず、次に砲撃キャノンへ切り替えたとき階級はそのまま引き継がれます。</div>
   </div>
 
   <div id="bombCard" style="display:none">
@@ -139,6 +162,7 @@
     <div id="boomEmoji">💥</div>
   </div>
 
+  <script src="common.js"></script>
   <script src="options.js"></script>
 </body>
 </html>
