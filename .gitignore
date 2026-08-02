@@ -2,6 +2,9 @@
 wp-plugin-bulk-installer/plugins/*.zip
 wp-plugin-bulk-installer-dev/plugins/*.zip
 
+# ローカルのバックアップコピーは公開しない
+*コピー*/
+
 # 開発用ファイルは公開しない
 CLAUDE.md
 mockup*.html
